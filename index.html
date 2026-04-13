@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Training Archives v1.4</title>
+    
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Treningi">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0; padding-bottom: 110px;
+            -webkit-user-select: none;
+        }
+        .container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        
+        /* Nagłówek */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        h1 { font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .version { font-size: 0.65rem; background: rgba(37, 99, 235, 0.2); padding: 2px 8px; border-radius: 10px; color: var(--primary); font-weight: bold; }
+        
+        /* Filtr miesiąca */
+        .month-selector select {
+            width: 100%; padding: 14px; background: var(--card); border: 1px solid #334155; 
+            color: white; border-radius: 14px; font-size: 1rem; margin-bottom: 20px; -webkit-appearance: none;
+        }
+
+        /* Karta Treningu */
+        .card {
+            background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s;
+        }
+        .card:active { transform: scale(0.98); }
+        .log-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: bold; }
+        .progress-tag { background: var(--success); font-size: 0.7rem; padding: 4px 10px; border-radius: 12px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.85rem; }
+        .stat-item { opacity: 0.9; display: flex; align-items: center; gap: 8px; }
+        .stat-icon { font-size: 1.1rem; width: 22px; text-align: center; }
+        .eff-box { grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; margin-top: 8px; color: var(--success); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+
+        /* Modal / Formularz */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.98); z-index: 200; padding: 15px; box-sizing: border-box; overflow-y: auto; }
+        .modal-content { background: var(--card); border-radius: 24px; padding: 24px; margin: 2vh auto; max-width: 450px; border: 1px solid rgba(255,255,255,0.1); }
+        .input-group { margin-bottom: 16px; width: 100%; }
+        label { display: block; font-size: 0.75rem; margin-bottom: 6px; opacity: 0.6; font-weight: 600; text-transform: uppercase; }
+        
+        input { 
+            width: 100% !important; padding: 14px; background: #0f172a; border: 1px solid #334155; 
+            border-radius: 14px; color: white; font-size: 1rem; box-sizing: border-box; display: block;
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type="date"] { min-height: 50px; }
+
+        /* Przyciski */
+        .btn-save { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 16px; width: 100%; font-weight: bold; font-size: 1rem; margin-top: 10px; }
+        .btn-delete { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 12px; border-radius: 16px; width: 100%; font-weight: bold; margin-top: 20px; font-size: 0.85rem; }
+        .btn-close { background: transparent; color: white; border: none; width: 100%; padding: 15px; opacity: 0.5; font-size: 0.9rem; }
+
+        /* Przycisk dodawania */
+        .fab { position: fixed; bottom: 30px; right: 25px; width: 65px; height: 65px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4); border: none; z-index: 100; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📂 Training Archives</h1>
+        <span class="version">V1.4</span>
+    </div>
+    <div class="month-selector">
+        <select id="monthFilter" onchange="renderWorkouts()"></select>
+    </div>
+    <div id="workoutList"></div>
+</div>
+
+<button class="fab" onclick="openModal()">+</button>
+
+<div id="workoutModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle" style="margin:0 0 20px 0;">🚴‍♂️ Nowy wpis</h2>
+        <input type="hidden" id="editIndex">
+        
+        <div class="input-group">
+            <label>Data treningu</label>
+            <input type="date" id="date">
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="input-group"><label>Dystans (km)</label><input type="number" id="dist" step="0.01" placeholder="0.00"></div>
+            <div class="input-group"><label>Czas trwania</label><input type="text" id="duration" placeholder="np. 45:10"></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="input-group"><label>Prędkość (km/h)</label><input type="number" id="speed" step="0.1" placeholder="0.0"></div>
+            <div class="input-group"><label>Tętno (bpm)</label><input type="number" id="hr" placeholder="---"></div>
+        </div>
+
+        <div class="input-group">
+            <label>Wiatr (km/h)</label>
+            <input type="number" id="wind" placeholder="0">
+        </div>
+        
+        <button class="btn-save" onclick="saveWorkout()">Zapisz w archiwum</button>
+        <button id="deleteBtn" class="btn-delete" style="display:none;" onclick="deleteWorkout()">Usuń wpis</button>
+        <button class="btn-close" onclick="closeModal()">Anuluj</button>
+    </div>
+</div>
+
+<script>
+    const BASE_SPEED = 14.4;
+    let workouts = JSON.parse(localStorage.getItem('afit_data')) || [];
+
+    function openModal(index = -1) {
+        document.getElementById('editIndex').value = index;
+        document.getElementById('workoutModal').style.display = 'block';
+
+        if(index > -1) {
+            document.getElementById('modalTitle').innerText = "📝 Edytuj wpis";
+            document.getElementById('deleteBtn').style.display = 'block';
+            const w = workouts[index];
+            document.getElementById('date').value = w.date || "";
+            document.getElementById('dist').value = w.dist || "";
+            document.getElementById('duration').value = w.duration || "";
+            document.getElementById('speed').value = w.speed || "";
+            document.getElementById('hr').value = w.hr || "";
+            document.getElementById('wind').value = w.wind || 0;
+        } else {
+            document.getElementById('modalTitle').innerText = "🚴‍♂️ Nowy wpis";
+            document.getElementById('deleteBtn').style.display = 'none';
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            ['dist', 'duration', 'speed', 'hr', 'wind'].forEach(id => document.getElementById(id).value = '');
+        }
+    }
+
+    function closeModal() { document.getElementById('workoutModal').style.display = 'none'; }
+
+    function saveWorkout() {
+        const index = document.getElementById('editIndex').value;
+        const workout = {
+            date: document.getElementById('date').value,
+            dist: parseFloat(document.getElementById('dist').value) || 0,
+            duration: document.getElementById('duration').value || "--:--",
+            speed: parseFloat(document.getElementById('speed').value) || 0,
+            hr: parseInt(document.getElementById('hr').value) || 0,
+            wind: parseInt(document.getElementById('wind').value) || 0
+        };
+
+        if(index > -1) workouts[index] = workout;
+        else workouts.unshift(workout);
+
+        workouts.sort((a, b) => new Date(b.date) - new Date(a.date));
+        localStorage.setItem('afit_data', JSON.stringify(workouts));
+        closeModal();
+        updateFilterOptions();
+        renderWorkouts();
+    }
+
+    function deleteWorkout() {
+        if(confirm("Usunąć ten trening?")) {
+            workouts.splice(document.getElementById('editIndex').value, 1);
+            localStorage.setItem('afit_data', JSON.stringify(workouts));
+            closeModal();
+            updateFilterOptions();
+            renderWorkouts();
+        }
+    }
+
+    function updateFilterOptions() {
+        const filter = document.getElementById('monthFilter');
+        const months = [...new Set(workouts.map(w => w.date.substring(0, 7)))].sort().reverse();
+        filter.innerHTML = '<option value="all">Wszystkie treningi</option>';
+        months.forEach(m => {
+            const name = new Date(m + "-01").toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+            filter.innerHTML += `<option value="${m}">${name.charAt(0).toUpperCase() + name.slice(1)}</option>`;
+        });
+    }
+
+    function renderWorkouts() {
+        const list = document.getElementById('workoutList');
+        const selected = document.getElementById('monthFilter').value;
+        list.innerHTML = '';
+        
+        workouts.forEach((w, index) => {
+            if(selected !== 'all' && !w.date.startsWith(selected)) return;
+            const progress = (((w.speed - BASE_SPEED) / BASE_SPEED) * 100).toFixed(1);
+            const eff = w.hr > 0 ? (w.speed / (w.hr / 100)).toFixed(2) : "N/A";
+            
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.onclick = () => openModal(index);
+            div.innerHTML = `
+                <div class="log-header">
+                    <span style="color: var(--primary);">📅 ${w.date}</span>
+                    <span class="progress-tag">${progress > 0 ? '↑' : ''}${progress}%</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item"><span class="stat-icon">🏁</span> <b>${w.dist} km</b></div>
+                    <div class="stat-item"><span class="stat-icon">⏱️</span> <b>${w.duration}</b></div>
+                    <div class="stat-item"><span class="stat-icon">🚀</span> ${w.speed} km/h</div>
+                    <div class="stat-item"><span class="stat-icon">💓</span> ${w.hr || '--'} bpm</div>
+                    <div class="stat-item"><span class="stat-icon">🌬️</span> ${w.wind || 0} km/h</div>
+                    <div class="eff-box"><span>🎯</span> WYDAJNOŚĆ AFIT: ${eff}</div>
+                </div>`;
+            list.appendChild(div);
+        });
+    }
+    updateFilterOptions();
+    renderWorkouts();
+</script>
+</body>
+</html>
