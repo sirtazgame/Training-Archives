@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Training Archives v1.5</title>
+    <title>Training Archives v1.7</title>
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,89 +12,93 @@
         body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 110px; }
         .container { padding: 20px; max-width: 600px; margin: 0 auto; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
-        .month-selector select { width: 100%; padding: 14px; background: var(--card); border: 1px solid #334155; color: white; border-radius: 14px; font-size: 1rem; margin-bottom: 20px; -webkit-appearance: none; }
-        .card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 15px rgba(0,0,0,0.3); }
+        #monthFilter { width: 100%; padding: 14px; background: var(--card); border: 1px solid #334155; color: white; border-radius: 14px; font-size: 1rem; margin-bottom: 20px; outline: none; -webkit-appearance: none; }
+        .card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.05); position: relative; }
         .log-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: bold; }
-        .tag { font-size: 0.7rem; padding: 4px 10px; border-radius: 12px; color: white; }
-        .tag-up { background: var(--success); }
-        .tag-down { background: var(--danger); }
+        .tag { font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; font-weight: bold; }
         .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.85rem; }
         .stat-item { opacity: 0.9; display: flex; align-items: center; gap: 8px; }
         .eff-box { grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; margin-top: 8px; font-weight: 700; font-size: 0.85rem; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.98); z-index: 200; padding: 15px; box-sizing: border-box; }
-        .modal-content { background: var(--card); border-radius: 24px; padding: 24px; max-width: 450px; margin: 5vh auto; }
-        input { width: 100%; padding: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 14px; color: white; font-size: 1rem; box-sizing: border-box; margin-bottom: 12px; }
-        .btn-save { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 16px; width: 100%; font-weight: bold; }
-        .btn-close { background: transparent; color: white; border: none; width: 100%; padding: 10px; opacity: 0.5; }
-        .fab { position: fixed; bottom: 30px; right: 25px; width: 65px; height: 65px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; border: none; box-shadow: 0 10px 25px rgba(37,99,235,0.4); }
+        .modal-content { background: var(--card); border-radius: 24px; padding: 24px; max-width: 450px; margin: 5vh auto; border: 1px solid #334155; }
+        label { font-size: 0.7rem; opacity: 0.6; text-transform: uppercase; margin-bottom: 4px; display: block; padding-left: 4px; }
+        input { width: 100%; padding: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 14px; color: white; font-size: 1rem; box-sizing: border-box; margin-bottom: 12px; -webkit-appearance: none; }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 16px; width: 100%; font-weight: bold; font-size: 1rem; margin-top: 10px; }
+        .fab { position: fixed; bottom: 30px; right: 25px; width: 65px; height: 65px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; border: none; box-shadow: 0 10px 25px rgba(37,99,235,0.4); z-index: 100; }
     </style>
 </head>
 <body>
+
 <div class="container">
-    <div class="header"><h1>📂 Archiwum V1.5</h1></div>
+    <div class="header"><h1>📂 Archiwum V1.7</h1></div>
     <select id="monthFilter" onchange="renderWorkouts()"></select>
     <div id="workoutList"></div>
 </div>
+
 <button class="fab" onclick="openModal()">+</button>
-<div id="workoutModal" class="modal"><div class="modal-content">
-    <input type="hidden" id="editIndex">
-    <label>Data</label><input type="date" id="date">
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-        <input type="number" id="dist" step="0.01" placeholder="Dystans km">
-        <input type="text" id="duration" placeholder="Czas (np. 45:10)">
+
+<div id="workoutModal" class="modal">
+    <div class="modal-content">
+        <input type="hidden" id="editIndex">
+        <label>Data treningu</label>
+        <input type="date" id="date">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div><label>Dystans (km)</label><input type="number" id="dist" step="0.01" placeholder="0.00"></div>
+            <div><label>Czas (np. 45:10)</label><input type="text" id="duration" placeholder="00:00"></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div><label>Prędkość (km/h)</label><input type="number" id="speed" step="0.1" placeholder="0.0"></div>
+            <div><label>Tętno (bpm)</label><input type="number" id="hr" placeholder="0"></div>
+        </div>
+        <label>Wiatr (km/h)</label>
+        <input type="number" id="wind" placeholder="0">
+        <button class="btn-save" onclick="saveWorkout()">Zapisz w archiwum</button>
+        <button onclick="deleteWorkout()" style="background:none; border:none; color:var(--danger); width:100%; margin-top:15px; font-weight:bold; font-size: 0.9rem;">Usuń ten wpis</button>
+        <button onclick="closeModal()" style="background:none; border:none; color:white; width:100%; margin-top:10px; opacity:0.5; font-size: 0.9rem;">Anuluj</button>
     </div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-        <input type="number" id="speed" step="0.1" placeholder="Prędkość km/h">
-        <input type="number" id="hr" placeholder="Tętno bpm">
-    </div>
-    <input type="number" id="wind" placeholder="Wiatr km/h">
-    <button class="btn-save" onclick="saveWorkout()">Zapisz</button>
-    <button id="delBtn" style="color:red; background:none; border:none; width:100%; margin-top:10px;" onclick="deleteWorkout()">Usuń</button>
-    <button class="btn-close" onclick="closeModal()">Anuluj</button>
-</div></div>
+</div>
 
 <script>
     let workouts = JSON.parse(localStorage.getItem('afit_data')) || [];
 
-    function timeToSeconds(t) {
-        let parts = t.split(':').map(Number);
-        return parts.length === 2 ? parts[0]*60 + parts[1] : parts[0]*3600 + parts[1]*60 + parts[2];
-    }
-
-    function getPace(dist, dur) {
-        if (!dist || !dur) return 0;
-        return timeToSeconds(dur) / dist; // sekundy na km
+    function parseTime(t) {
+        if(!t || typeof t !== 'string' || !t.includes(':')) return 0;
+        const p = t.split(':').map(Number);
+        return p.length === 2 ? p[0]*60 + p[1] : p[0]*3600 + p[1]*60 + p[2];
     }
 
     function formatPace(sec) {
-        let m = Math.floor(sec / 60);
-        let s = Math.round(sec % 60);
+        if(!sec || sec === Infinity || isNaN(sec)) return "--:--";
+        const m = Math.floor(sec / 60);
+        const s = Math.round(sec % 60);
         return `${m}:${s < 10 ? '0' : ''}${s} min/km`;
     }
 
     function openModal(idx = -1) {
         document.getElementById('editIndex').value = idx;
         document.getElementById('workoutModal').style.display = 'block';
+        
         if(idx > -1) {
             const w = workouts[idx];
-            document.getElementById('date').value = w.date;
-            document.getElementById('dist').value = w.dist;
-            document.getElementById('duration').value = w.duration;
-            document.getElementById('speed').value = w.speed;
-            document.getElementById('hr').value = w.hr;
-            document.getElementById('wind').value = w.wind;
-            document.getElementById('delBtn').style.display = 'block';
+            document.getElementById('date').value = w.date || "";
+            document.getElementById('dist').value = w.dist || "";
+            document.getElementById('duration').value = w.duration || "";
+            document.getElementById('speed').value = w.speed || "";
+            document.getElementById('hr').value = w.hr || "";
+            document.getElementById('wind').value = w.wind || 0;
         } else {
-            document.getElementById('date').value = new Date().toISOString().split('T')[0];
-            ['dist','duration','speed','hr','wind'].forEach(i => document.getElementById(i).value = '');
-            document.getElementById('delBtn').style.display = 'none';
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            const localISODate = (new Date(now - offset)).toISOString().split('T')[0];
+            document.getElementById('date').value = localISODate;
+            ['dist','duration','speed','hr','wind'].forEach(id => document.getElementById(id).value = '');
         }
     }
 
     function closeModal() { document.getElementById('workoutModal').style.display = 'none'; }
 
     function saveWorkout() {
-        const idx = document.getElementById('editIndex').value;
+        const idx = parseInt(document.getElementById('editIndex').value);
         const w = {
             date: document.getElementById('date').value,
             dist: parseFloat(document.getElementById('dist').value) || 0,
@@ -103,14 +107,16 @@
             hr: parseInt(document.getElementById('hr').value) || 0,
             wind: parseInt(document.getElementById('wind').value) || 0
         };
+        
         if(idx > -1) workouts[idx] = w; else workouts.unshift(w);
+        
         workouts.sort((a,b) => new Date(b.date) - new Date(a.date));
         localStorage.setItem('afit_data', JSON.stringify(workouts));
         closeModal(); updateFilter(); renderWorkouts();
     }
 
     function deleteWorkout() {
-        if(confirm("Usunąć?")) {
+        if(confirm("Na pewno usunąć ten trening?")) {
             workouts.splice(document.getElementById('editIndex').value, 1);
             localStorage.setItem('afit_data', JSON.stringify(workouts));
             closeModal(); updateFilter(); renderWorkouts();
@@ -119,8 +125,9 @@
 
     function updateFilter() {
         const f = document.getElementById('monthFilter');
-        const m = [...new Set(workouts.map(w => w.date.substring(0,7)))].sort().reverse();
-        f.innerHTML = '<option value="all">Wszystkie</option>' + m.map(x => `<option value="${x}">${x}</option>`).join('');
+        const months = [...new Set(workouts.map(w => w.date.substring(0,7)))].sort().reverse();
+        f.innerHTML = '<option value="all">Wszystkie treningi</option>' + 
+            months.map(m => `<option value="${m}">${m}</option>`).join('');
     }
 
     function renderWorkouts() {
@@ -130,27 +137,27 @@
 
         workouts.forEach((w, i) => {
             if(sel !== 'all' && !w.date.startsWith(sel)) return;
-            
-            // Logika porównania z poprzednim (chronologicznie niższym)
+
+            // Logika porównania
             let prev = workouts.slice(i + 1).find(p => p.date < w.date);
-            
-            let pace = getPace(w.dist, w.duration);
-            let paceDiff = "";
-            let paceClass = "tag-up";
+            let pace = w.dist > 0 ? parseTime(w.duration) / w.dist : 0;
+            let progressHtml = "";
 
             if(prev) {
-                let prevPace = getPace(prev.dist, prev.duration);
-                let diff = ((prevPace - pace) / prevPace * 100).toFixed(1);
-                paceDiff = (diff > 0 ? "↑ " : "↓ ") + Math.abs(diff) + "%";
-                paceClass = diff >= 0 ? "tag-up" : "tag-down";
+                let prevPace = prev.dist > 0 ? parseTime(prev.duration) / prev.dist : 0;
+                if(prevPace > 0 && pace > 0) {
+                    let diff = (((prevPace - pace) / prevPace) * 100).toFixed(1);
+                    let color = diff >= 0 ? 'var(--success)' : 'var(--danger)';
+                    progressHtml = `<span class="tag" style="background:${color}">${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}%</span>`;
+                }
             }
 
             let heartEff = w.hr > 0 ? (w.speed / (w.hr / 100)).toFixed(2) : "0.00";
             let heartComp = "";
             if(prev && prev.hr > 0) {
-                let prevEff = (prev.speed / (prev.hr / 100));
+                let prevEff = prev.speed / (prev.hr / 100);
                 let eDiff = (((heartEff - prevEff) / prevEff) * 100).toFixed(1);
-                heartComp = `<span style="color:${eDiff >= 0 ? 'var(--success)' : 'var(--danger)'}">(${eDiff >= 0 ? '+' : ''}${eDiff}%)</span>`;
+                heartComp = `<span style="color:${eDiff >= 0 ? 'var(--success)' : 'var(--danger)'}"> (${eDiff >= 0 ? '+' : ''}${eDiff}%)</span>`;
             }
 
             const card = document.createElement('div');
@@ -159,7 +166,7 @@
             card.innerHTML = `
                 <div class="log-header">
                     <span style="color:var(--primary)">📅 ${w.date}</span>
-                    <span class="tag ${paceClass}">${paceDiff || 'START'}</span>
+                    ${progressHtml}
                 </div>
                 <div class="stats-grid">
                     <div class="stat-item">🏁 <b>${w.dist} km</b></div>
@@ -169,7 +176,7 @@
                     <div class="stat-item">⏱️ ${formatPace(pace)}</div>
                     <div class="stat-item">🌬️ ${w.wind} km/h</div>
                     <div class="eff-box" style="color:var(--success)">
-                        ❤️ WYDAJNOŚĆ SERCA: ${heartEff} ${heartComp}
+                        ❤️ WYDAJNOŚĆ SERCA: ${heartEff}${heartComp}
                     </div>
                 </div>`;
             list.appendChild(card);
@@ -179,4 +186,3 @@
 </script>
 </body>
 </html>
-
